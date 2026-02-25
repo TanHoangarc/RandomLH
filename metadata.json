@@ -1,0 +1,5 @@
+{
+  "name": "Random Number Generator",
+  "description": "A customizable random number generator with weighted groups and a vertical slot-machine style animation.",
+  "requestFramePermissions": []
+}
