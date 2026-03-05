@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Group, Range } from '../types';
-import { Plus, Trash2, Settings2, X, RefreshCw } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Group, Range, Item } from '../types';
+import { Plus, Trash2, Settings2, X, RefreshCw, Download, Upload } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface ConfigPanelProps {
@@ -11,6 +11,8 @@ interface ConfigPanelProps {
   onResetCounts: () => void;
   onClearHistory: () => void;
   items: Item[]; // Pass items to calculate remaining numbers
+  onExport: () => void;
+  onImport: (file: File) => void;
 }
 
 export const ConfigPanel: React.FC<ConfigPanelProps> = ({
@@ -21,7 +23,10 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   onResetCounts,
   onClearHistory,
   items,
+  onExport,
+  onImport,
 }) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [newGroup, setNewGroup] = useState<{
     name: string;
     ranges: { start: number; end: number; quota: number }[];
@@ -242,12 +247,41 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                 <Settings2 className="w-5 h-5" />
                 Configuration
               </h2>
-              <button
-                onClick={onClose}
-                className="p-2 hover:bg-cyan-900/30 rounded-full text-cyan-600 hover:text-cyan-400 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={onExport}
+                  className="p-2 hover:bg-cyan-900/30 rounded-full text-cyan-600 hover:text-cyan-400 transition-colors"
+                  title="Export Configuration"
+                >
+                  <Download className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="p-2 hover:bg-cyan-900/30 rounded-full text-cyan-600 hover:text-cyan-400 transition-colors"
+                  title="Import Configuration"
+                >
+                  <Upload className="w-5 h-5" />
+                </button>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  className="hidden"
+                  accept=".json"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      onImport(file);
+                      e.target.value = ''; // Reset input
+                    }
+                  }}
+                />
+                <button
+                  onClick={onClose}
+                  className="p-2 hover:bg-cyan-900/30 rounded-full text-cyan-600 hover:text-cyan-400 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             <div className="flex-1 overflow-y-auto p-6 space-y-8">

@@ -139,6 +139,46 @@ function App() {
     });
   };
 
+  const handleExportConfig = () => {
+    const config = {
+      groups,
+      items,
+      timestamp: Date.now(),
+      version: '1.0'
+    };
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rng-config-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportConfig = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result as string;
+        const config = JSON.parse(content);
+        
+        // Basic validation
+        if (Array.isArray(config.groups)) {
+          setGroups(config.groups);
+        }
+        if (Array.isArray(config.items)) {
+          setItems(config.items);
+        }
+        alert('Configuration loaded successfully!');
+      } catch (err) {
+        alert('Failed to load configuration: Invalid file format');
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const handleSpin = () => {
     const existingValues = new Set(items.map(i => parseInt(i.value)));
     
@@ -421,6 +461,8 @@ function App() {
         onResetCounts={handleResetCounts}
         onClearHistory={handleClearHistory}
         items={items}
+        onExport={handleExportConfig}
+        onImport={handleImportConfig}
       />
 
       {/* Confirmation Dialog */}
